@@ -171,19 +171,64 @@ document.addEventListener('keydown', (e) => {
 
 // 5. RSVP Submission & Confirmation Modal (Direct to Google Forms)
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfmKKZ812h6MMr8fze-PDZvgBRPmGuFJJytEv9M2k3FRaBvdQ/formResponse';
+const GOOGLE_FORM_ATTENDANCE_ENTRY = 'entry.1843353212';
+const CANNOT_ATTEND_VALUE = 'Regretfully Cannot';
+
+const rsvpForm = document.getElementById('rsvp-form');
+const attendanceSelect = document.getElementById('attendance');
+const attendingFields = document.getElementById('rsvp-attending-fields');
+const emailInput = document.getElementById('email');
+const companionsSelect = document.getElementById('companions');
+const giftAgreementCheckbox = document.getElementById('giftAgreement');
 const rsvpModal = document.getElementById('rsvp-modal');
 const modalSummary = document.getElementById('modal-summary');
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function updateAttendanceFields() {
+  if (!attendanceSelect || !attendingFields) return;
+  const isCannotAttend = attendanceSelect.value === CANNOT_ATTEND_VALUE;
+
+  attendingFields.classList.toggle('hidden', isCannotAttend);
+  if (emailInput) emailInput.required = !isCannotAttend;
+  if (companionsSelect) companionsSelect.required = !isCannotAttend;
+  if (giftAgreementCheckbox) giftAgreementCheckbox.required = !isCannotAttend;
+}
+
+if (attendanceSelect) {
+  attendanceSelect.addEventListener('change', updateAttendanceFields);
+  updateAttendanceFields();
+}
+
+if (rsvpForm) {
+  rsvpForm.addEventListener('reset', () => {
+    setTimeout(updateAttendanceFields, 0);
+  });
+}
+
 async function handleRSVPSubmit(e) {
   e.preventDefault();
-  const form = document.getElementById('rsvp-form');
+  const form = rsvpForm || document.getElementById('rsvp-form');
   const submitBtn = form.querySelector('button[type="submit"]');
   const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
 
   const name = document.getElementById('fullName').value.trim();
-  const email = document.getElementById('email').value.trim();
-  const attendance = document.getElementById('attendance') ? document.getElementById('attendance').value : 'Attending';
-  const companions = document.getElementById('companions') ? document.getElementById('companions').value : '0 - Just me (Solo)';
+  const attendance = attendanceSelect ? attendanceSelect.value : 'Yes, Count me in!';
+  const attendanceLabel = attendanceSelect && attendanceSelect.selectedIndex >= 0
+    ? attendanceSelect.options[attendanceSelect.selectedIndex].text
+    : attendance;
+  const isCannotAttend = attendance === CANNOT_ATTEND_VALUE;
+
+  const email = emailInput ? emailInput.value.trim() : '';
+  const companions = companionsSelect ? companionsSelect.value : '0 - Just me (Solo)';
+  const giftConfirmed = giftAgreementCheckbox ? giftAgreementCheckbox.checked : false;
   const dietary = document.getElementById('dietary').value.trim();
   const message = document.getElementById('message').value.trim();
 
@@ -196,11 +241,17 @@ async function handleRSVPSubmit(e) {
   // Construct payload mapped directly to Google Form entry IDs
   const formData = new URLSearchParams();
   formData.append('entry.1029872924', name);
-  formData.append('entry.286667382', email);
-  formData.append('entry.1205459523', companions);
-  formData.append('entry.942247098', 'I confirm I will bring ₱500 Unisex Exchange Gift');
-  formData.append('entry.562072044', dietary || 'None');
-  formData.append('entry.193264800', message || 'None');
+  formData.append(GOOGLE_FORM_ATTENDANCE_ENTRY, attendanceLabel);
+
+  if (!isCannotAttend) {
+    formData.append('entry.286667382', email);
+    formData.append('entry.1205459523', companions);
+    if (giftConfirmed) {
+      formData.append('entry.942247098', 'I confirm I will bring ₱500 Unisex Exchange Gift');
+    }
+    formData.append('entry.562072044', dietary || 'None');
+    formData.append('entry.193264800', message || 'None');
+  }
 
   try {
     await fetch(GOOGLE_FORM_URL, {
@@ -221,18 +272,44 @@ async function handleRSVPSubmit(e) {
     submitBtn.innerHTML = originalBtnHtml;
   }
 
-  // Populate confirmation card
+  // Update confirmation modal copy & summary based on attendance
+  if (rsvpModal) {
+    const confettiEl = rsvpModal.querySelector('.modal-confetti');
+    const titleEl = rsvpModal.querySelector('.modal-title');
+    const subtitleEl = rsvpModal.querySelector('.modal-subtitle');
+    const reminderEl = rsvpModal.querySelector('.modal-reminder');
+
+    if (isCannotAttend) {
+      if (confettiEl) confettiEl.textContent = '💐';
+      if (titleEl) titleEl.textContent = 'Response Received';
+      if (subtitleEl) subtitleEl.textContent = 'Thank you for letting us know. We will miss you at the PV Sinag Year End Party 2026!';
+      if (reminderEl) reminderEl.style.display = 'none';
+    } else {
+      if (confettiEl) confettiEl.textContent = '🎉';
+      if (titleEl) titleEl.textContent = 'RSVP Received!';
+      if (subtitleEl) subtitleEl.textContent = 'Thank you for confirming your spot for PV Sinag Year End Party 2026.';
+      if (reminderEl) reminderEl.style.display = '';
+    }
+  }
+
   if (modalSummary) {
-    modalSummary.innerHTML = `
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Contact:</strong> ${email}</p>
-      <p><strong>Attendance:</strong> ${attendance}</p>
-      <p><strong>Companions:</strong> ${companions}</p>
-      <p><strong>Dress Code:</strong> "Tambay" Attire</p>
-      <p><strong>Exchange Gift:</strong> ₱500 Unisex Confirmed</p>
-      ${dietary ? `<p><strong>Dietary Note:</strong> ${dietary}</p>` : ''}
-      ${message ? `<p><strong>Note / Song Request:</strong> ${message}</p>` : ''}
-    `;
+    if (isCannotAttend) {
+      modalSummary.innerHTML = `
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Attendance:</strong> ${escapeHtml(attendanceLabel)}</p>
+      `;
+    } else {
+      modalSummary.innerHTML = `
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Contact:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Attendance:</strong> ${escapeHtml(attendanceLabel)}</p>
+        <p><strong>Companions:</strong> ${escapeHtml(companions)}</p>
+        <p><strong>Dress Code:</strong> "Tambay" Attire</p>
+        <p><strong>Exchange Gift:</strong> ₱500 Unisex Confirmed</p>
+        ${dietary ? `<p><strong>Dietary Note:</strong> ${escapeHtml(dietary)}</p>` : ''}
+        ${message ? `<p><strong>Note / Song Request:</strong> ${escapeHtml(message)}</p>` : ''}
+      `;
+    }
   }
 
   if (rsvpModal) {

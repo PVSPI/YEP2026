@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.7" />
+  <link rel="stylesheet" href="styles.css?v=5.8" />
 </head>
 <body class="locked">
 
@@ -514,13 +514,6 @@
                 <input type="text" id="fullName" name="name" placeholder="e.g. Juan dela Cruz" required />
               </div>
               <div class="form-group">
-                <label for="email">Email or Contact Number <span class="required">*</span></label>
-                <input type="text" id="email" name="email" placeholder="e.g. 0917 123 4567 or email" required />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
                 <label for="attendance">Will You Attend? <span class="required">*</span></label>
                 <select id="attendance" name="attendance" required>
                   <option value="" disabled selected>Select Attendance</option>
@@ -529,41 +522,50 @@
                   <option value="Regretfully Cannot">Regretfully Cannot Make It</option>
                 </select>
               </div>
+            </div>
+
+            <div id="rsvp-attending-fields" class="rsvp-attending-fields">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="email">Email or Contact Number <span class="required">*</span></label>
+                  <input type="text" id="email" name="email" placeholder="e.g. 0917 123 4567 or email" required />
+                </div>
+                <div class="form-group">
+                  <label for="companions">Bringing Companions? (Quantity) <span class="required">*</span></label>
+                  <select id="companions" name="companions" required>
+                    <option value="0 - Just me (Solo)" selected>0 — Just me (Solo)</option>
+                    <option value="+1 Companion">+1 Companion</option>
+                    <option value="+2 Companions">+2 Companions</option>
+                    <option value="+3 Companions">+3 Companions</option>
+                    <option value="+4 or more">+4 or more</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="form-group">
-                <label for="companions">Bringing Companions? (Quantity) <span class="required">*</span></label>
-                <select id="companions" name="companions" required>
-                  <option value="0 - Just me (Solo)" selected>0 — Just me (Solo)</option>
-                  <option value="+1 Companion">+1 Companion</option>
-                  <option value="+2 Companions">+2 Companions</option>
-                  <option value="+3 Companions">+3 Companions</option>
-                  <option value="+4 or more">+4 or more</option>
-                </select>
+                <label for="attireConfirmed">Dress Code Theme</label>
+                <input type="text" id="attireConfirmed" name="theme" value="&quot;Tambay&quot; Attire (Confirmed)" readonly />
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="attireConfirmed">Dress Code Theme</label>
-              <input type="text" id="attireConfirmed" name="theme" value="&quot;Tambay&quot; Attire (Confirmed)" readonly />
-            </div>
-
-            <div class="form-row">
-              <div class="form-group checkbox-group" style="grid-column: span 2;">
-                <label class="custom-checkbox">
-                  <input type="checkbox" id="giftAgreement" name="giftAgreement" required />
-                  <span class="checkmark"></span>
-                  <span class="checkbox-text">I confirm I will bring a <strong>₱500 Unisex Exchange Gift</strong>.</span>
-                </label>
+              <div class="form-row">
+                <div class="form-group checkbox-group" style="grid-column: span 2;">
+                  <label class="custom-checkbox">
+                    <input type="checkbox" id="giftAgreement" name="giftAgreement" required />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">I confirm I will bring a <strong>₱500 Unisex Exchange Gift</strong>.</span>
+                  </label>
+                </div>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="dietary">Dietary Preferences or Special Requests</label>
-              <textarea id="dietary" name="dietary" rows="2" placeholder="e.g., Vegetarian, allergic to shrimp, non-alcoholic drinks only..."></textarea>
-            </div>
+              <div class="form-group">
+                <label for="dietary">Dietary Preferences or Special Requests</label>
+                <textarea id="dietary" name="dietary" rows="2" placeholder="e.g., Vegetarian, allergic to shrimp, non-alcoholic drinks only..."></textarea>
+              </div>
 
-            <div class="form-group">
-              <label for="message">Song Request or Note to the Committee</label>
-              <textarea id="message" name="message" rows="2" placeholder="Leave a cheer, a song you want played, or a shoutout!"></textarea>
+              <div class="form-group">
+                <label for="message">Song Request or Note to the Committee</label>
+                <textarea id="message" name="message" rows="2" placeholder="Leave a cheer, a song you want played, or a shoutout!"></textarea>
+              </div>
             </div>
 
             <div class="text-center">
@@ -656,6 +658,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=5.8"></script>
+  <script src="script.js?v=5.9"></script>
 </body>
 </html>

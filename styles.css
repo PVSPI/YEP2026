@@ -1224,6 +1224,16 @@ img {
   gap: 1.4rem;
 }
 
+.rsvp-attending-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.rsvp-attending-fields.hidden {
+  display: none;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
