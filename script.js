@@ -277,17 +277,20 @@ async function handleRSVPSubmit(e) {
     const confettiEl = rsvpModal.querySelector('.modal-confetti');
     const titleEl = rsvpModal.querySelector('.modal-title');
     const subtitleEl = rsvpModal.querySelector('.modal-subtitle');
+    const driveBoxEl = rsvpModal.querySelector('.modal-drive-box');
     const reminderEl = rsvpModal.querySelector('.modal-reminder');
 
     if (isCannotAttend) {
       if (confettiEl) confettiEl.textContent = '💐';
       if (titleEl) titleEl.textContent = 'Response Received';
       if (subtitleEl) subtitleEl.textContent = 'Thank you for letting us know. We will miss you at the PV Sinag Year End Party 2026!';
+      if (driveBoxEl) driveBoxEl.style.display = 'none';
       if (reminderEl) reminderEl.style.display = 'none';
     } else {
       if (confettiEl) confettiEl.textContent = '🎉';
       if (titleEl) titleEl.textContent = 'RSVP Received!';
       if (subtitleEl) subtitleEl.textContent = 'Thank you for confirming your spot for PV Sinag Year End Party 2026.';
+      if (driveBoxEl) driveBoxEl.style.display = '';
       if (reminderEl) reminderEl.style.display = '';
     }
   }
